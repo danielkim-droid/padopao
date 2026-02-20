@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Padopão | Sabor que chega quentinho até você</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        padobeige: '#F5E6D3', // Bege claro
+                        padobrown: '#4A2C2A', // Marrom escuro
+                        padogold: '#C8A951',  // Dourado suave
+                        padolight: '#FAFCF8'  // Fundo off-white
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom CSS (Animações e Scrollbar) -->
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #F5E6D3; }
+        ::-webkit-scrollbar-thumb { background: #C8A951; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #4A2C2A; }
+
+        /* Esconder scrollbar na navegação de categorias */
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Efeitos suaves */
+        .hover-lift { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .hover-lift:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(74, 44, 42, 0.1); }
+        
+        .fade-in { animation: fadeIn 0.8s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Checkbox customizado para simulador */
+        .day-checkbox:checked + label {
+            background-color: #4A2C2A;
+            color: white;
+            border-color: #4A2C2A;
+        }
+    </style>
+</head>
+<body class="font-sans bg-padolight text-padobrown antialiased overflow-x-hidden">
+
+    <!-- Navegação -->
+    <header class="fixed w-full top-0 z-50 bg-white/95 backdrop-blur-md border-b border-padobeige shadow-sm transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <a href="#" class="flex items-center gap-2 group">
+                    <i class="ph ph-croissant text-3xl text-padogold group-hover:scale-110 transition-transform"></i>
+                    <span class="font-serif text-3xl font-bold text-padobrown">Padopão</span>
+                </a>
+
+                <!-- Menu Desktop -->
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="#como-funciona" class="text-padobrown hover:text-padogold font-medium transition-colors">Entrega Programada</a>
+                    <a href="#cardapio" class="text-padobrown hover:text-padogold font-medium transition-colors">Cardápio</a>
+                    <a href="#combos" class="text-padobrown hover:text-padogold font-medium transition-colors">Combos</a>
+                    <a href="#fidelidade" class="text-padobrown hover:text-padogold font-medium transition-colors">Clube do Pão</a>
+                    <a href="#sobre" class="text-padobrown hover:text-padogold font-medium transition-colors">Sobre Nós</a>
+                </nav>
+
+                <!-- Ações -->
+                <div class="flex items-center gap-4">
+                    <button onclick="toggleCart()" class="relative p-2 text-padobrown hover:text-padogold transition-colors">
+                        <i class="ph ph-shopping-bag text-2xl"></i>
+                        <span id="cart-badge" class="absolute top-0 right-0 bg-padogold text-white text-[10px] font-bold h-5 w-5 rounded-full flex items-center justify-center hidden">0</span>
+                    </button>
+                    <button class="md:hidden text-padobrown text-2xl" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
+                        <i class="ph ph-list"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Mobile -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-padobeige">
+            <div class="px-4 pt-2 pb-4 space-y-1">
+                <a href="#como-funciona" class="block px-3 py-2 text-base font-medium text-padobrown">Entrega Programada</a>
+                <a href="#cardapio" class="block px-3 py-2 text-base font-medium text-padobrown">Cardápio</a>
+                <a href="#combos" class="block px-3 py-2 text-base font-medium text-padobrown">Combos</a>
+                <a href="#simulador" class="block px-3 py-2 text-base font-medium text-padobrown">Assinatura</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Carrinho Lateral (Off-canvas) -->
+    <div id="cart-sidebar" class="fixed inset-y-0 right-0 w-full md:w-96 bg-white shadow-2xl z-[60] transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="p-6 border-b border-padobeige flex justify-between items-center bg-padolight">
+            <h2 class="font-serif text-2xl font-bold flex items-center gap-2"><i class="ph ph-shopping-cart text-padogold"></i> Seu Pedido</h2>
+            <button onclick="toggleCart()" class="text-padobrown hover:text-padogold"><i class="ph ph-x text-2xl"></i></button>
+        </div>
+        
+        <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-4">
+            <!-- Itens do carrinho serão injetados via JS -->
+            <div class="text-center text-gray-400 mt-10" id="empty-cart-msg">
+                <i class="ph ph-bag text-5xl mb-3"></i>
+                <p>Seu carrinho está vazio.</p>
+                <p class="text-sm mt-2">Que tal adicionar um pão quentinho?</p>
+            </div>
+        </div>
+
+        <div class="p-6 border-t border-padobeige bg-padolight">
+            <div class="flex justify-between items-center mb-4 text-lg font-bold">
+                <span>Subtotal:</span>
+                <span id="cart-total" class="text-padogold">R$ 0,00</span>
+            </div>
+            <button class="w-full bg-padobrown hover:bg-[#321c1a] text-white py-4 rounded-xl font-bold text-lg transition-colors shadow-lg flex justify-center items-center gap-2" onclick="alert('Redirecionando para checkout seguro...')">
+                Finalizar Pedido <i class="ph ph-arrow-right"></i>
+            </button>
+            <p class="text-center text-xs text-gray-500 mt-3"><i class="ph ph-lock-key"></i> Checkout seguro e criptografado</p>
+        </div>
+    </div>
+    <!-- Overlay do Carrinho -->
+    <div id="cart-overlay" class="fixed inset-0 bg-black/50 z-[55] hidden backdrop-blur-sm transition-opacity" onclick="toggleCart()"></div>
+
+    <!-- 1. Hero Section -->
+    <section class="relative pt-20 h-[90vh] min-h-[600px] flex items-center">
+        <!-- Background Image -->
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&q=80&w=1920" alt="" class="w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-transparent"></div>
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full fade-in">
+            <div class="max-w-2xl">
+                <span class="inline-block py-1 px-3 rounded-full bg-padogold/20 text-padogold border border-padogold/30 font-medium text-sm tracking-wide mb-6 backdrop-blur-md">
+                    <i class="ph-fill ph-star mr-1"></i> Padaria Artesanal Premium
+                </span>
+                <h1 class="text-5xl md:text-7xl font-serif font-bold text-white leading-tight mb-6 text-shadow-lg">
+                    Sabor que chega quentinho até você.
+                </h1>
+                <p class="text-lg md:text-xl text-gray-200 mb-10 font-light">
+                    Pães rústicos de fermentação natural, croissants folhados perfeitamente e café especial. Programe sua entrega e acorde com o aroma da perfeição.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <a href="#cardapio" class="bg-padogold hover:bg-[#b59644] text-white px-8 py-4 rounded-xl font-bold text-lg transition-all shadow-[0_0_20px_rgba(200,169,81,0.4)] flex items-center justify-center gap-2 hover:-translate-y-1">
+                        Peça Agora <i class="ph-bold ph-shopping-bag"></i>
+                    </a>
+                    <a href="#simulador" class="bg-transparent border-2 border-white hover:bg-white hover:text-padobrown text-white px-8 py-4 rounded-xl font-bold text-lg transition-all flex items-center justify-center gap-2 hover:-translate-y-1">
+                        Monte Seu Plano <i class="ph-bold ph-calendar-check"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. Diferencial Estratégico -->
+    <section id="como-funciona" class="py-24 bg-white relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-4xl font-serif font-bold text-padobrown mb-4">A Revolução na Sua Porta</h2>
+                <p class="text-gray-600 text-lg">Esqueça a fila da padaria ou o pão frio do delivery comum. Nosso sistema de entrega programada garante frescor absoluto, no seu ritmo.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 relative">
+                <!-- Linha conectora desktop -->
+                <div class="hidden md:block absolute top-1/2 left-0 right-0 h-0.5 bg-padobeige -z-10 -translate-y-1/2"></div>
+                
+                <!-- Passo 1 -->
+                <div class="bg-white p-8 rounded-2xl text-center shadow-lg border border-padobeige/50 hover-lift relative group">
+                    <div class="w-16 h-16 mx-auto bg-padobeige rounded-full flex items-center justify-center text-padobrown mb-6 group-hover:bg-padogold group-hover:text-white transition-colors shadow-inner">
+                        <i class="ph ph-hand-pointing text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-padobrown mb-2">1. Escolha</h3>
+                    <p class="text-gray-600 text-sm">Selecione seus pães, doces e bebidas artesanais favoritos.</p>
+                </div>
+                
+                <!-- Passo 2 -->
+                <div class="bg-white p-8 rounded-2xl text-center shadow-lg border border-padobeige/50 hover-lift relative group">
+                    <div class="w-16 h-16 mx-auto bg-padobeige rounded-full flex items-center justify-center text-padobrown mb-6 group-hover:bg-padogold group-hover:text-white transition-colors shadow-inner">
+                        <i class="ph ph-calendar-plus text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-padobrown mb-2">2. Agende</h3>
+                    <p class="text-gray-600 text-sm">Defina os dias da semana e a frequência da entrega.</p>
+                </div>
+
+                <!-- Passo 3 -->
+                <div class="bg-white p-8 rounded-2xl text-center shadow-lg border border-padobeige/50 hover-lift relative group">
+                    <div class="w-16 h-16 mx-auto bg-padobeige rounded-full flex items-center justify-center text-padobrown mb-6 group-hover:bg-padogold group-hover:text-white transition-colors shadow-inner">
+                        <i class="ph ph-clock text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-padobrown mb-2">3. Horário Fixo</h3>
+                    <p class="text-gray-600 text-sm">Escolha a janela de horário exata para receber quentinho.</p>
+                </div>
+
+                <!-- Passo 4 -->
+                <div class="bg-white p-8 rounded-2xl text-center shadow-lg border border-padobeige/50 hover-lift relative group">
+                    <div class="w-16 h-16 mx-auto bg-padobeige rounded-full flex items-center justify-center text-padobrown mb-6 group-hover:bg-padogold group-hover:text-white transition-colors shadow-inner">
+                        <i class="ph ph-door text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-padobrown mb-2">4. Receba</h3>
+                    <p class="text-gray-600 text-sm">Pronto! A melhor padaria da cidade agora é na sua casa.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Combos Econômicos (Destaque Premium) -->
+    <section id="combos" class="py-20 bg-padobrown text-white relative overflow-hidden">
+        <div class="absolute -right-20 -top-20 text-white/5 opacity-20 transform rotate-12">
+            <i class="ph-fill ph-coffee" style="font-size: 400px;"></i>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
+                <div>
+                    <span class="text-padogold font-bold uppercase tracking-wider text-sm mb-2 block">Destaques</span>
+                    <h2 class="text-4xl font-serif font-bold mb-4">Combos Econômicos</h2>
+                    <p class="text-gray-300 max-w-xl">A combinação perfeita para o seu dia, com condições especiais.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Combo 1 -->
+                <div class="bg-white text-padobrown rounded-2xl p-1 shadow-2xl relative hover:-translate-y-2 transition-transform duration-300">
+                    <div class="absolute -top-4 -right-4 bg-padogold text-white text-xs font-bold uppercase tracking-wider py-1 px-3 rounded-full shadow-md transform rotate-3">
+                        Mais Pedido
+                    </div>
+                    <div class="bg-padolight rounded-xl p-8 h-full flex flex-col">
+                        <h3 class="text-2xl font-serif font-bold mb-2">Café da Manhã</h3>
+                        <p class="text-gray-500 text-sm mb-6 flex-grow">1 Sourdough Clássico, 2 Croissants, 1 Manteiga da casa e 2 Drip Coffees Especiais.</p>
+                        <div class="flex justify-between items-end mb-6">
+                            <div>
+                                <span class="line-through text-gray-400 text-sm block">R$ 55,00</span>
+                                <span class="text-3xl font-bold text-padobrown">R$ 45,00</span>
+                            </div>
+                            <span class="text-padogold font-bold text-sm bg-padogold/10 px-2 py-1 rounded">-18%</span>
+                        </div>
+                        <button onclick="addToCart(101, 'Combo Café da Manhã', 45.00)" class="w-full bg-padobrown text-white py-3 rounded-xl font-bold hover:bg-[#321c1a] transition-colors flex justify-center items-center gap-2">
+                            Adicionar <i class="ph-bold ph-plus"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Combo 2 -->
+                <div class="bg-gradient-to-br from-padogold to-[#a38739] text-white rounded-2xl p-1 shadow-2xl relative hover:-translate-y-2 transition-transform duration-300 transform md:scale-105 z-10">
+                    <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-padobrown text-white text-xs font-bold uppercase tracking-wider py-1 px-4 rounded-full shadow-md">
+                        Economize 20%
+                    </div>
+                    <div class="bg-padobrown/10 backdrop-blur-sm rounded-xl p-8 h-full flex flex-col border border-white/20">
+                        <h3 class="text-2xl font-serif font-bold mb-2">Combo Família</h3>
+                        <p class="text-white/80 text-sm mb-6 flex-grow">2 Sourdough, 4 Croissants, 4 Pain au Chocolat, Frios Artesanais e 1 Suco Natural 1L.</p>
+                        <div class="flex justify-between items-end mb-6">
+                            <div>
+                                <span class="line-through text-white/50 text-sm block">R$ 110,00</span>
+                                <span class="text-3xl font-bold text-white">R$ 88,00</span>
+                            </div>
+                        </div>
+                        <button onclick="addToCart(102, 'Combo Família Premium', 88.00)" class="w-full bg-white text-padobrown py-3 rounded-xl font-bold hover:bg-padobeige transition-colors flex justify-center items-center gap-2 shadow-lg">
+                            Adicionar <i class="ph-bold ph-plus"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Combo 3 -->
+                <div class="bg-white text-padobrown rounded-2xl p-1 shadow-2xl relative hover:-translate-y-2 transition-transform duration-300">
+                    <div class="bg-padolight rounded-xl p-8 h-full flex flex-col">
+                        <h3 class="text-2xl font-serif font-bold mb-2">Executivo Tarde</h3>
+                        <p class="text-gray-500 text-sm mb-6 flex-grow">2 Empadas de Palmito, 1 Focaccia com Alecrim e 2 Cappuccinos Cremosos.</p>
+                        <div class="flex justify-between items-end mb-6">
+                            <div>
+                                <span class="line-through text-gray-400 text-sm block">R$ 48,00</span>
+                                <span class="text-3xl font-bold text-padobrown">R$ 40,00</span>
+                            </div>
+                            <span class="text-padogold font-bold text-sm bg-padogold/10 px-2 py-1 rounded">-16%</span>
+                        </div>
+                        <button onclick="addToCart(103, 'Combo Executivo Tarde', 40.00)" class="w-full bg-padobrown text-white py-3 rounded-xl font-bold hover:bg-[#321c1a] transition-colors flex justify-center items-center gap-2">
+                            Adicionar <i class="ph-bold ph-plus"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Cardápio Digital Interativo -->
+    <section id="cardapio" class="py-24 bg-padolight">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-serif font-bold text-padobrown mb-4">Cardápio Artesanal</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">Feito à mão, assado no forno de pedra. Escolha avulso ou assine.</p>
+            </div>
+
+            <!-- Filtros -->
+            <div class="flex overflow-x-auto hide-scroll justify-start md:justify-center gap-3 mb-12 pb-2">
+                <button onclick="filterMenu('todos', this)" class="filter-btn active whitespace-nowrap px-6 py-2.5 rounded-full text-sm font-bold transition-all bg-padobrown text-white shadow-md">Todos</button>
+                <button onclick="filterMenu('paes', this)" class="filter-btn whitespace-nowrap px-6 py-2.5 rounded-full text-sm font-bold transition-all border border-padobeige text-padobrown hover:border-padogold bg-white">Pães Artesanais</button>
+                <button onclick="filterMenu('doces', this)" class="filter-btn whitespace-nowrap px-6 py-2.5 rounded-full text-sm font-bold transition-all border border-padobeige text-padobrown hover:border-padogold bg-white">Doces</button>
+                <button onclick="filterMenu('salgados', this)" class="filter-btn whitespace-nowrap px-6 py-2.5 rounded-full text-sm font-bold transition-all border border-padobeige text-padobrown hover:border-padogold bg-white">Salgados</button>
+                <button onclick="filterMenu('bebidas', this)" class="filter-btn whitespace-nowrap px-6 py-2.5 rounded-full text-sm font-bold transition-all border border-padobeige text-padobrown hover:border-padogold bg-white">Bebidas</button>
+            </div>
+
+            <!-- Grid de Produtos -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8" id="menu-grid">
+                
+                <!-- Produto 1 -->
+                <div class="menu-item paes bg-white rounded-2xl overflow-hidden shadow-sm border border-padobeige/50 hover-lift flex flex-col group">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="https://vejario.abril.com.br/wp-content/uploads/2020/10/Foto-Rio-Art-Com_Sourdough-cl%C3%A1ssico-feito-com-farinha-creme-italiana-%C3%A1gua-e-sal-marinho-06.jpg?quality=70&strip=info&w=923&w=636" alt="" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-lg font-serif font-bold text-padobrown">Sourdough Clássico</h3>
+                            <span class="font-bold text-padogold">R$ 22</span>
+                        </div>
+                        <p class="text-gray-500 text-sm mb-6 flex-grow">Fermentação natural de 48h, crosta perfeitamente crocante e miolo super macio.</p>
+                        <div class="flex gap-2">
+                            <button onclick="addToCart(1, 'Sourdough Clássico', 22.00)" class="flex-1 border-2 border-padobrown text-padobrown hover:bg-padobrown hover:text-white py-2 rounded-lg font-bold text-sm transition-colors flex justify-center items-center">
+                                <i class="ph-bold ph-shopping-bag"></i>
+                            </button>
+                            <a href="#simulador" class="flex-[3] bg-padogold hover:bg-[#b59644] text-white py-2 rounded-lg font-bold text-sm transition-colors flex justify-center items-center gap-1">
+                                Assinar <i class="ph-bold ph-arrows-clockwise"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Produto 2 -->
+                <div class="menu-item doces bg-white rounded-2xl overflow-hidden shadow-sm border border-padobeige/50 hover-lift flex flex-col group">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="https://thumbs.dreamstime.com/b/del%C3%ADcia-um-croissant-dourado-e-camadas-delicadas-numa-amb%C3%AAncia-r%C3%BAstica-mergulhar-no-charme-caprichoso-de-com-suas-deliciosas-278810578.jpg" alt="" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-lg font-serif font-bold text-padobrown">Croissant Dourado</h3>
+                            <span class="font-bold text-padogold">R$ 14</span>
+                        </div>
+                        <p class="text-gray-500 text-sm mb-6 flex-grow">Massa folhada artesanal na autêntica manteiga francesa. Leve e crocante.</p>
+                        <div class="flex gap-2">
+                            <button onclick="addToCart(2, 'Croissant Dourado', 14.00)" class="flex-1 border-2 border-padobrown text-padobrown hover:bg-padobrown hover:text-white py-2 rounded-lg font-bold text-sm transition-colors flex justify-center items-center">
+                                <i class="ph-bold ph-shopping-bag"></i>
+                            </button>
+                            <a href="#simulador" class="flex-[3] bg-padogold hover:bg-[#b59644] text-white py-2 rounded-lg font-bold text-sm transition-colors flex justify-center items-center gap-1">
+                                Assinar <i class="ph-bold ph-arrows-clockwise"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Produto 3 -->
+                <div class="menu-item doces bg-white rounded-2xl overflow-hidden shadow-sm border border-padobeige/50 hover-lift flex flex-col group">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1608198093002-ad4e005484ec?auto=format&fit=crop&q=80&w=400" alt="" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-lg font-serif font-bold text-padobrown">Pain au Chocolat</h3>
+                            <span class="font-bold text-padogold">R$ 16</span>
+                        </div>
+                        <p class="text-gray-500 text-sm mb-6 flex-grow">Folhado perfeito recheado com duas barras de chocolate belga meio amargo.</p>
+                        <div class="flex gap-2">
+                            <button onclick="addToCart(3, 'Pain au Chocolat', 16.00)" class="flex-1 border-2 border-padobrown text-padobrown hover:bg-padobrown hover:text-white py-2 rounded-lg font-bold text-sm transition-colors flex justify-center items-center">
+                                <i class="ph-bold ph-shopping-bag"></i>
+                            </button>
+                            <a href="#simulador" class="flex-[3] bg-padogold hover:bg-[#b59644] text-white py-2 rounded-lg font-bold text-sm transition-colors flex justify-center items-center gap-1">
+                                Assinar <i class="ph-bold ph-arrows-clockwise"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Produto 4 -->
+                <div class="menu-item bebidas bg-white rounded-2xl overflow-hidden shadow-sm border border-padobeige/50 hover-lift flex flex-col group">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="https://i.pinimg.com/1200x/38/d7/38/38d7380b14a15bc4c0628213d2276179.jpg" alt="" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-lg font-serif font-bold text-padobrown">Cappuccino Cremoso</h3>
+                            <span class="font-bold text-padogold">R$ 15</span>
+                        </div>
+                        <p class="text-gray-500 text-sm mb-6 flex-grow">Blend da casa, espresso duplo, leite vaporizado com textura aveludada.</p>
+                        <div class="flex gap-2">
+                            <button onclick="addToCart(4, 'Cappuccino Cremoso', 15.00)" class="flex-1 border-2 border-padobrown text-padobrown hover:bg-padobrown hover:text-white py-2 rounded-lg font-bold text-sm transition-colors flex justify-center items-center">
+                                <i class="ph-bold ph-shopping-bag"></i>
+                            </button>
+                            <a href="#simulador" class="flex-[3] bg-padogold hover:bg-[#b59644] text-white py-2 rounded-lg font-bold text-sm transition-colors flex justify-center items-center gap-1">
+                                Assinar <i class="ph-bold ph-arrows-clockwise"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Simulador de Assinatura -->
+    <section id="simulador" class="py-24 bg-padobeige relative">
+        <!-- Decorativo -->
+        <div class="absolute inset-0 bg-white/40"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                
+                <div>
+                    <h2 class="text-4xl md:text-5xl font-serif font-bold text-padobrown mb-6">Monte Seu Plano de Entrega Recorrente</h2>
+                    <p class="text-gray-700 text-lg mb-8">
+                        Assine a Padopão e garanta frescor na sua porta, no horário exato que você precisa. Cancele ou pause quando quiser.
+                    </p>
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex items-center gap-3 text-padobrown font-medium">
+                            <i class="ph-fill ph-check-circle text-padogold text-xl"></i> Frete grátis em todos os pedidos assinados.
+                        </li>
+                        <li class="flex items-center gap-3 text-padobrown font-medium">
+                            <i class="ph-fill ph-check-circle text-padogold text-xl"></i> Pague apenas pelo que consumir (cobrança semanal).
+                        </li>
+                        <li class="flex items-center gap-3 text-padobrown font-medium">
+                            <i class="ph-fill ph-check-circle text-padogold text-xl"></i> Até 20% de economia + Pontos no Clube do Pão.
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Interface do Simulador -->
+                <div class="bg-white rounded-3xl p-8 shadow-2xl border border-padobeige/50">
+                    <h3 class="text-2xl font-serif font-bold text-padobrown mb-6 flex items-center gap-2">
+                        <i class="ph-fill ph-sliders-horizontal text-padogold"></i> Configure sua Rotina
+                    </h3>
+                    
+                    <form id="subscription-form" class="space-y-6">
+                        <!-- Seleção de Produto -->
+                        <div>
+                            <label class="block text-sm font-bold text-padobrown mb-2">O que vamos entregar?</label>
+                            <select id="sim-product" class="w-full border border-gray-200 rounded-xl p-3 outline-none focus:border-padogold focus:ring-1 focus:ring-padogold transition-all bg-padolight text-padobrown" onchange="calculatePlan()">
+                                <option value="45">Combo Café da Manhã (R$ 45/entrega)</option>
+                                <option value="88">Combo Família Premium (R$ 88/entrega)</option>
+                                <option value="22">Apenas Sourdough Clássico (R$ 22/entrega)</option>
+                                <option value="30">Kit 2 Croissants + Café (R$ 30/entrega)</option>
+                            </select>
+                        </div>
+
+                        <!-- Dias da Semana -->
+                        <div>
+                            <label class="block text-sm font-bold text-padobrown mb-2">Em quais dias da semana?</label>
+                            <div class="flex flex-wrap gap-2">
+                                <input type="checkbox" id="seg" value="1" class="hidden day-checkbox" onchange="calculatePlan()">
+                                <label for="seg" class="cursor-pointer px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium hover:border-padobrown transition-colors">Seg</label>
+
+                                <input type="checkbox" id="ter" value="1" class="hidden day-checkbox" onchange="calculatePlan()">
+                                <label for="ter" class="cursor-pointer px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium hover:border-padobrown transition-colors">Ter</label>
+
+                                <input type="checkbox" id="qua" value="1" class="hidden day-checkbox" onchange="calculatePlan()">
+                                <label for="qua" class="cursor-pointer px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium hover:border-padobrown transition-colors">Qua</label>
+
+                                <input type="checkbox" id="qui" value="1" class="hidden day-checkbox" onchange="calculatePlan()">
+                                <label for="qui" class="cursor-pointer px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium hover:border-padobrown transition-colors">Qui</label>
+
+                                <input type="checkbox" id="sex" value="1" class="hidden day-checkbox" onchange="calculatePlan()">
+                                <label for="sex" class="cursor-pointer px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium hover:border-padobrown transition-colors">Sex</label>
+
+                                <input type="checkbox" id="sab" value="1" class="hidden day-checkbox" onchange="calculatePlan()">
+                                <label for="sab" class="cursor-pointer px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium hover:border-padobrown transition-colors">Sáb</label>
+
+                                <input type="checkbox" id="dom" value="1" class="hidden day-checkbox" onchange="calculatePlan()">
+                                <label for="dom" class="cursor-pointer px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium hover:border-padobrown transition-colors">Dom</label>
+                            </div>
+                            <p id="days-warning" class="text-red-500 text-xs mt-2 hidden">Selecione pelo menos um dia.</p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <!-- Horário -->
+                            <div>
+                                <label class="block text-sm font-bold text-padobrown mb-2">Horário Fixo</label>
+                                <select class="w-full border border-gray-200 rounded-xl p-3 outline-none focus:border-padogold bg-padolight text-padobrown">
+                                    <option>06:30 - 07:00</option>
+                                    <option>07:00 - 07:30</option>
+                                    <option>08:00 - 08:30</option>
+                                    <option>16:00 - 16:30 (Tarde)</option>
+                                </select>
+                            </div>
+                            <!-- Frequência -->
+                            <div>
+                                <label class="block text-sm font-bold text-padobrown mb-2">Cobrança</label>
+                                <select id="sim-freq" class="w-full border border-gray-200 rounded-xl p-3 outline-none focus:border-padogold bg-padolight text-padobrown" onchange="calculatePlan()">
+                                    <option value="1">Semanal</option>
+                                    <option value="4">Mensal (-5% Extra)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Resumo -->
+                        <div class="bg-padolight p-4 rounded-xl border border-padobeige flex justify-between items-center mt-4">
+                            <div>
+                                <span class="block text-sm text-gray-500 font-medium">Estimativa <span id="freq-label">Semanal</span>:</span>
+                                <span class="text-xs text-padogold font-bold" id="discount-label"></span>
+                            </div>
+                            <span class="text-3xl font-bold text-padobrown" id="sim-total">R$ 0,00</span>
+                        </div>
+
+                        <button type="button" onclick="activatePlan()" class="w-full bg-padobrown hover:bg-[#321c1a] text-white py-4 rounded-xl font-bold text-lg transition-all shadow-lg flex justify-center items-center gap-2 hover:-translate-y-1">
+                            Ativar Plano <i class="ph-bold ph-rocket-launch"></i>
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Clube do Pão -->
+    <section id="fidelidade" class="py-24 bg-padobrown text-white text-center">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-padogold/20 mb-6">
+                <i class="ph-fill ph-crown text-4xl text-padogold"></i>
+            </div>
+            <h2 class="text-4xl md:text-5xl font-serif font-bold mb-6">Clube do Pão</h2>
+            <p class="text-xl text-gray-300 mb-10 font-light">
+                Mais que uma padaria, uma comunidade. A cada R$ 1 em compras, você ganha 1 Ponto Dourado. Troque por fornadas exclusivas, brindes e experiências.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+                <div>
+                    <i class="ph ph-gift text-3xl text-padogold mb-3"></i>
+                    <h4 class="font-bold text-lg mb-2">Brindes Mensais</h4>
+                    <p class="text-sm text-gray-400">Assinantes recebem mimos surpresa todo mês na sacola.</p>
+                </div>
+                <div>
+                    <i class="ph ph-percent text-3xl text-padogold mb-3"></i>
+                    <h4 class="font-bold text-lg mb-2">Descontos Reais</h4>
+                    <p class="text-sm text-gray-400">Troque pontos por descontos automáticos na sua assinatura.</p>
+                </div>
+                <div>
+                    <i class="ph ph-star text-3xl text-padogold mb-3"></i>
+                    <h4 class="font-bold text-lg mb-2">Acesso Antecipado</h4>
+                    <p class="text-sm text-gray-400">Experimente novos pães sazonais antes de todo mundo.</p>
+                </div>
+            </div>
+            <button class="bg-padogold hover:bg-[#b59644] text-white px-8 py-4 rounded-xl font-bold text-lg transition-all shadow-lg inline-flex items-center gap-2">
+                Quero Fazer Parte <i class="ph-bold ph-arrow-right"></i>
+            </button>
+        </div>
+    </section>
+
+    <!-- 6. Sobre Nós -->
+    <section id="sobre" class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div class="relative rounded-2xl overflow-hidden shadow-2xl group">
+                    <img src="https://i.pinimg.com/1200x/1c/a8/3d/1ca83dc6d7543d869fd3191f67701202.jpg" alt="" class="w-full h-[600px] object-cover group-hover:scale-105 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                    <div class="absolute bottom-8 left-8 text-white">
+                        <span class="font-serif text-3xl italic">Desde a madrugada,<br>preparando o seu dia.</span>
+                    </div>
+                </div>
+                <div>
+                    <span class="text-padogold font-bold uppercase tracking-wider text-sm mb-2 block">Nossa História</span>
+                    <h2 class="text-4xl md:text-5xl font-serif font-bold text-padobrown mb-6">Tradição Européia,<br>Inovação Brasileira.</h2>
+                    <p class="text-gray-600 text-lg mb-6 leading-relaxed">
+                        A Padopão nasceu da paixão por processos artesanais. Acreditamos que o pão não é apenas alimento, é afeto. Por isso, respeitamos o tempo da fermentação natural, que leva até 48 horas para criar a crosta e o sabor perfeitos.
+                    </p>
+                    <p class="text-gray-600 text-lg mb-8 leading-relaxed">
+                        Mas nós fomos além da tradição. Percebemos que as pessoas queriam esse pão perfeito todos os dias, sem esforço. Unimos a arte da panificação à tecnologia de logística, criando a primeira padaria focada 100% em <strong>entrega programada de alta qualidade</strong>.
+                    </p>
+                    
+                    <div class="grid grid-cols-2 gap-6 pt-6 border-t border-padobeige">
+                        <div>
+                            <span class="block text-4xl font-bold text-padogold mb-1">48h</span>
+                            <span class="text-sm font-medium text-padobrown">Fermentação Lenta</span>
+                        </div>
+                        <div>
+                            <span class="block text-4xl font-bold text-padogold mb-1">0%</span>
+                            <span class="text-sm font-medium text-padobrown">Conservantes Químicos</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. Contato & Footer -->
+    <footer id="contato" class="bg-padolight pt-20 border-t border-padobeige relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
+                <!-- Info de Contato -->
+                <div>
+                    <h2 class="text-3xl font-serif font-bold text-padobrown mb-6">Fale com a Nossa Fornada</h2>
+                    <p class="text-gray-600 mb-8">Dúvidas sobre assinaturas, parcerias corporativas ou apenas quer mandar um elogio ao padeiro? Estamos aqui.</p>
+                    
+                    <div class="space-y-6">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-full bg-padobeige flex items-center justify-center flex-shrink-0 text-padobrown">
+                                <i class="ph-fill ph-whatsapp-logo text-2xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-padobrown">WhatsApp (Atendimento)</h4>
+                                <p class="text-gray-600">(11) 98765-4321</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-full bg-padobeige flex items-center justify-center flex-shrink-0 text-padobrown">
+                                <i class="ph-fill ph-map-pin text-2xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-padobrown">Nossa Cozinha (Apenas Retirada/Delivery)</h4>
+                                <p class="text-gray-600">Rua das Padarias Artesanais, 123 - Jardins, SP</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-full bg-padobeige flex items-center justify-center flex-shrink-0 text-padobrown">
+                                <i class="ph-fill ph-clock text-2xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-padobrown">Horários de Entrega</h4>
+                                <p class="text-gray-600">Segunda a Domingo: 06:00 às 18:00</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formulário -->
+                <div class="bg-white p-8 rounded-2xl shadow-lg border border-padobeige/50">
+                    <form onsubmit="event.preventDefault(); alert('Mensagem enviada com sucesso! Em breve o padeiro responde.');" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-padobrown mb-1">Nome Completo</label>
+                            <input type="text" required class="w-full border border-gray-200 rounded-lg p-3 outline-none focus:border-padogold focus:ring-1 focus:ring-padogold bg-padolight">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-padobrown mb-1">Telefone / WhatsApp</label>
+                                <input type="tel" required class="w-full border border-gray-200 rounded-lg p-3 outline-none focus:border-padogold bg-padolight">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-padobrown mb-1">E-mail</label>
+                                <input type="email" required class="w-full border border-gray-200 rounded-lg p-3 outline-none focus:border-padogold bg-padolight">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-padobrown mb-1">Mensagem</label>
+                            <textarea rows="4" required class="w-full border border-gray-200 rounded-lg p-3 outline-none focus:border-padogold bg-padolight resize-none"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-padobrown text-white py-3 rounded-lg font-bold hover:bg-[#321c1a] transition-colors">
+                            Enviar Mensagem
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-padobrown text-white/70 py-6 text-sm text-center">
+            <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="flex items-center gap-2">
+                    <i class="ph ph-croissant text-padogold text-xl"></i>
+                    <span class="font-serif font-bold text-white text-lg">Padopão</span>
+                </div>
+                <p>&copy; 2026 Padopão - Padaria Artesanal & Entrega Programada. Todos os direitos reservados.</p>
+                <div class="flex gap-4 text-xl text-white">
+                    <a href="#" class="hover:text-padogold transition-colors"><i class="ph-fill ph-instagram-logo"></i></a>
+                    <a href="#" class="hover:text-padogold transition-colors"><i class="ph-fill ph-tiktok-logo"></i></a>
+                    <a href="#" class="hover:text-padogold transition-colors"><i class="ph-fill ph-facebook-logo"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript para Lógica do Site -->
+    <script>
+        // --- ESTADO DO CARRINHO ---
+        let cart = [];
+        const cartSidebar = document.getElementById('cart-sidebar');
+        const cartOverlay = document.getElementById('cart-overlay');
+        const cartItemsContainer = document.getElementById('cart-items');
+        const emptyCartMsg = document.getElementById('empty-cart-msg');
+        const cartTotalEl = document.getElementById('cart-total');
+        const cartBadge = document.getElementById('cart-badge');
+
+        // Adicionar ao Carrinho
+        function addToCart(id, name, price) {
+            const existingItem = cart.find(item => item.id === id);
+            
+            if (existingItem) {
+                existingItem.qty += 1;
+            } else {
+                cart.push({ id, name, price, qty: 1 });
+            }
+            
+            updateCartUI();
+            toggleCart(true); // Abre o carrinho
+            
+            // Feedback visual no botão
+            const btn = event.currentTarget;
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<i class="ph-bold ph-check"></i> Adicionado';
+            btn.classList.add('bg-green-600', 'text-white', 'border-green-600');
+            setTimeout(() => {
+                btn.innerHTML = originalHTML;
+                btn.classList.remove('bg-green-600', 'text-white', 'border-green-600');
+            }, 1500);
+        }
+
+        // Atualizar Quantidade
+        function updateQty(id, change) {
+            const itemIndex = cart.findIndex(item => item.id === id);
+            if (itemIndex > -1) {
+                cart[itemIndex].qty += change;
+                if (cart[itemIndex].qty <= 0) {
+                    cart.splice(itemIndex, 1); // Remove se for 0
+                }
+                updateCartUI();
+            }
+        }
+
+        // Atualizar UI do Carrinho
+        function updateCartUI() {
+            cartItemsContainer.innerHTML = '';
+            let total = 0;
+            let totalItems = 0;
+
+            if (cart.length === 0) {
+                emptyCartMsg.style.display = 'block';
+            } else {
+                emptyCartMsg.style.display = 'none';
+                
+                cart.forEach(item => {
+                    const itemTotal = item.price * item.qty;
+                    total += itemTotal;
+                    totalItems += item.qty;
+
+                    const div = document.createElement('div');
+                    div.className = 'flex justify-between items-center bg-white p-3 rounded-xl border border-padobeige shadow-sm';
+                    div.innerHTML = `
+                        <div class="flex-1">
+                            <h4 class="font-bold text-padobrown text-sm">${item.name}</h4>
+                            <span class="text-padogold font-bold text-sm">R$ ${item.price.toFixed(2).replace('.', ',')}</span>
+                        </div>
+                        <div class="flex items-center gap-3 bg-padolight rounded-lg p-1 border border-padobeige">
+                            <button onclick="updateQty(${item.id}, -1)" class="w-6 h-6 flex items-center justify-center text-padobrown hover:text-padogold"><i class="ph-bold ph-minus"></i></button>
+                            <span class="text-sm font-bold w-4 text-center">${item.qty}</span>
+                            <button onclick="updateQty(${item.id}, 1)" class="w-6 h-6 flex items-center justify-center text-padobrown hover:text-padogold"><i class="ph-bold ph-plus"></i></button>
+                        </div>
+                    `;
+                    cartItemsContainer.appendChild(div);
+                });
+            }
+
+            // Atualizar Total e Badge
+            cartTotalEl.innerText = `R$ ${total.toFixed(2).replace('.', ',')}`;
+            
+            if (totalItems > 0) {
+                cartBadge.innerText = totalItems;
+                cartBadge.classList.remove('hidden');
+            } else {
+                cartBadge.classList.add('hidden');
+            }
+        }
+
+        // Toggle do Sidebar do Carrinho
+        function toggleCart(forceOpen = false) {
+            const isOpen = !cartSidebar.classList.contains('translate-x-full');
+            
+            if (forceOpen || !isOpen) {
+                cartSidebar.classList.remove('translate-x-full');
+                cartOverlay.classList.remove('hidden');
+                document.body.style.overflow = 'hidden'; // Evita scroll do fundo
+            } else {
+                cartSidebar.classList.add('translate-x-full');
+                cartOverlay.classList.add('hidden');
+                document.body.style.overflow = '';
+            }
+        }
+
+
+        // --- LÓGICA DO SIMULADOR DE ASSINATURA ---
+        function calculatePlan() {
+            const productPrice = parseFloat(document.getElementById('sim-product').value);
+            const checkboxes = document.querySelectorAll('.day-checkbox:checked');
+            const freq = parseInt(document.getElementById('sim-freq').value); // 1 = Semanal, 4 = Mensal
+            
+            const daysCount = checkboxes.length;
+            const warningMsg = document.getElementById('days-warning');
+            
+            if (daysCount === 0) {
+                document.getElementById('sim-total').innerText = 'R$ 0,00';
+                warningMsg.classList.remove('hidden');
+                document.getElementById('discount-label').innerText = '';
+                return;
+            }
+            
+            warningMsg.classList.add('hidden');
+
+            let totalPerWeek = productPrice * daysCount;
+            let finalTotal = totalPerWeek * freq;
+            
+            // Aplicar desconto se for mensal (4 semanas)
+            if (freq === 4) {
+                finalTotal = finalTotal * 0.95; // 5% desconto extra
+                document.getElementById('freq-label').innerText = 'Mensal';
+                document.getElementById('discount-label').innerText = '(-5% Aplicado)';
+            } else {
+                document.getElementById('freq-label').innerText = 'Semanal';
+                document.getElementById('discount-label').innerText = '';
+            }
+
+            document.getElementById('sim-total').innerText = `R$ ${finalTotal.toFixed(2).replace('.', ',')}`;
+        }
+
+        function activatePlan() {
+            const checkboxes = document.querySelectorAll('.day-checkbox:checked');
+            if (checkboxes.length === 0) {
+                document.getElementById('days-warning').classList.remove('hidden');
+                return;
+            }
+            alert("Plano configurado! Você será redirecionado para a criação da sua conta no Clube do Pão para finalizar a assinatura.");
+        }
+
+        // Inicializar cálculo na primeira carga
+        window.onload = () => {
+            // Selecionar 'Segunda' e 'Quinta' por padrão para não ficar zerado
+            document.getElementById('seg').checked = true;
+            document.getElementById('qui').checked = true;
+            calculatePlan();
+        };
+
+
+        // --- FILTRO DO CARDÁPIO ---
+        function filterMenu(category, btnElement) {
+            // Atualizar botões
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-padobrown', 'text-white', 'shadow-md');
+                btn.classList.add('bg-white', 'text-padobrown', 'border-padobeige');
+            });
+            
+            btnElement.classList.remove('bg-white', 'text-padobrown', 'border-padobeige');
+            btnElement.classList.add('bg-padobrown', 'text-white', 'shadow-md');
+
+            // Filtrar itens
+            const items = document.querySelectorAll('.menu-item');
+            items.forEach(item => {
+                if (category === 'todos' || item.classList.contains(category)) {
+                    item.style.display = 'flex';
+                    // Pequena animação
+                    item.style.opacity = '0';
+                    setTimeout(() => item.style.opacity = '1', 50);
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // --- MUDANÇA NO NAVBAR AO SCROLLAR ---
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('py-0');
+                nav.classList.remove('py-2');
+            } else {
+                nav.classList.add('py-2');
+                nav.classList.remove('py-0');
+            }
+        });
+    </script>
+</body>
+</html>
